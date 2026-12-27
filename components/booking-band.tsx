@@ -12,20 +12,15 @@ const labelClass = "travel-kicker text-[0.65rem]";
 const submitClass =
   "inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--pine)] px-4 text-sm font-semibold text-white";
 
-export function BookingBand({ destination }: { destination: BookingDestination }) {
+export function BookingBand({ destination, id = "go-there" }: { destination: BookingDestination; id?: string }) {
   const activitiesHref = klookActivitiesUrl(destination.activitiesQuery);
 
   return (
-    <section className="travel-panel rounded-3xl p-5 sm:p-7" data-booking-band="" id="go-there">
+    <section className="travel-panel rounded-3xl p-5 sm:p-7" data-booking-band="" id={id}>
       <p className="travel-kicker text-xs">Go there</p>
       <h2 className="travel-hand mt-2 text-2xl font-semibold text-[color:var(--ink)] sm:text-3xl">出發 / Go there</h2>
-      <p className="travel-muted mt-3 text-sm leading-7">
-        從香港（HKG）飛入羅瓦涅米（RVN）或赫爾辛基（HEL）。住宿以羅瓦涅米為底，方便聖誕老人村與北極圈日間行程。
-      </p>
-      <p className="travel-muted mt-2 text-sm leading-7">
-        Fly from Hong Kong (HKG) into Rovaniemi (RVN) or Helsinki (HEL). Stay in Rovaniemi for Santa Claus Village and
-        Arctic Circle day trips.
-      </p>
+      <p className="travel-muted mt-3 text-sm leading-7">{destination.introZh}</p>
+      <p className="travel-muted mt-2 text-sm leading-7">{destination.introEn}</p>
 
       <div className="mt-6 grid gap-5">
         <article className="rounded-2xl border border-[color:var(--line)] bg-white/70 p-4">
@@ -44,7 +39,9 @@ export function BookingBand({ destination }: { destination: BookingDestination }
                 <option value={destination.destinationIata}>
                   {destination.city} ({destination.destinationIata})
                 </option>
-                <option value={destination.extraIata}>Helsinki ({destination.extraIata})</option>
+                <option value={destination.extraIata}>
+                  {destination.extraCity} ({destination.extraIata})
+                </option>
               </select>
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -93,9 +90,24 @@ export function BookingBand({ destination }: { destination: BookingDestination }
             Klook · {destination.city}, {destination.country}
           </p>
           <a className={`${submitClass} mt-4`} href={activitiesHref} rel="noopener noreferrer" target="_blank">
-            羅瓦涅米活動 / Things to do in {destination.city}
+            {destination.cityZh}活動 / Things to do in {destination.city}
           </a>
         </article>
+
+        {destination.carRentalUrl ? (
+          <article className="rounded-2xl border border-[color:var(--line)] bg-white/70 p-4">
+            <h3 className="font-semibold text-[color:var(--ink)]">租車 / Car rental</h3>
+            <p className="travel-muted mt-1 text-sm leading-6">EconomyBookings · {destination.city}</p>
+            <a
+              className={`${submitClass} mt-4`}
+              href={destination.carRentalUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              搜尋租車 / Search car rentals
+            </a>
+          </article>
+        ) : null}
       </div>
 
       <AffiliateDisclosure className="mt-6" />

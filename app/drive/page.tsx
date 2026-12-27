@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingBand } from "@/components/booking-band";
 import { StorefrontHomeLink } from "@/components/storefront-home-link";
-import { drivePageMetadata, getLaplandBooking, LAPLAND_COVER_PHOTO, LAPLAND_JOURNAL_PATH } from "@/lib/travelpayouts";
+import {
+  drivePageMetadata,
+  getKyushuBooking,
+  getLaplandBooking,
+  KYUSHU_COVER_PHOTO,
+  KYUSHU_JOURNAL_PATH,
+  LAPLAND_COVER_PHOTO,
+  LAPLAND_JOURNAL_PATH,
+} from "@/lib/travelpayouts";
 
 export const metadata: Metadata = {
   alternates: {
@@ -77,6 +85,50 @@ export default function DrivePage() {
 
         <div className="mt-6">
           <BookingBand destination={getLaplandBooking()} />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl scroll-mt-8 px-6 pb-8 lg:px-10" id="kyushu">
+        <div className="border-t border-zinc-200 pt-8">
+          <p className="text-sm font-medium uppercase tracking-[0.18em] text-teal-700">Go there · Kyushu</p>
+          <h2 className="mt-2 max-w-4xl text-3xl font-semibold tracking-normal text-zinc-950 sm:text-4xl">
+            訂九州福岡的機票、住宿與活動
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-600">
+            先讀九州家庭慢遊的遊記，再用下面的表格搜尋航班、住宿、活動與自駕租車。住宿就是遊記裡那幾間：福岡天神的
+            Solaria 西鉄ホテル福岡、THE GATE HOTEL 福岡、由布院的界 由布院、奧日田溫泉梅響、久住高原的 Flügel 久住。
+          </p>
+        </div>
+
+        <article
+          className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
+          data-featured-destination="kyushu"
+        >
+          <Link className="grid min-h-11 gap-0 md:grid-cols-[minmax(0,16rem)_1fr]" href={KYUSHU_JOURNAL_PATH}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt="小國町附近的竹庵：份量與明太子。公路旁一餐就記住了。 / A roadside lunch near Oguni, Aso."
+              className="h-48 w-full object-cover md:h-full"
+              src={KYUSHU_COVER_PHOTO}
+            />
+            <div className="flex min-h-11 flex-col justify-center p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">Featured journal</p>
+              <h3 className="mt-2 text-2xl font-semibold">九州家庭慢遊 / Kyushu family slow trip</h3>
+              <p className="mt-3 text-sm leading-6 text-zinc-600">
+                八月底到九月初，Serena 自駕。天神先住 Solaria 一晚起程；中間住界 由布院、奧日田梅響、Flügel
+                久住；福岡收尾改住 THE GATE HOTEL。
+              </p>
+              <p className="mt-2 text-sm leading-6 text-zinc-600">
+                Late August into September, a self-drive slow trip: Solaria in Tenjin first, then Kai Yufuin,
+                Umehibiki, and Flügel Kuju, closing back in Fukuoka at THE GATE HOTEL.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-teal-800">閱讀遊記 / Read the journal</p>
+            </div>
+          </Link>
+        </article>
+
+        <div className="mt-6">
+          <BookingBand destination={getKyushuBooking()} id="go-there-kyushu" />
         </div>
       </section>
     </main>

@@ -99,6 +99,10 @@
 .jr-drive-cta { min-height:0; text-align:center; padding:55px 0 70px; }
 .jr-drive-cta h2 { font-family:"PMingLiU",serif; font-size:25px; margin:15px 0 14px; }
 .jr-drive-cta-copy { color:var(--jm); font-size:14px; line-height:1.9; margin-bottom:26px; }
+.jr-route-map { min-height:0; text-align:center; padding:55px 0 10px; }
+.jr-route-map h2 { font-family:"PMingLiU",serif; font-size:25px; margin:15px 0 14px; }
+.jr-route-map-img { width:100%; max-width:880px; height:auto; border-radius:12px; border:1px solid #243c3420; }
+.jr-route-map-caption { color:var(--jm); font-size:13px; line-height:1.9; margin-top:14px; }
 .jr-mobile-bar { display:none; }
 .jr-overlay { position:fixed; inset:0; z-index:80; background:#13241e85; backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center; padding:30px; }
 .jr-dialog { width:100%; max-width:850px; max-height:90dvh; overflow:auto; overscroll-behavior:contain; background:#f7f5ef; border-radius:12px; outline:none; }

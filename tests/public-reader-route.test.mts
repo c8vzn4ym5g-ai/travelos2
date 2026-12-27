@@ -11,8 +11,13 @@ async function readerModule(trip: unknown) {
     react: { cache: (fn: unknown) => fn },
     "react/jsx-runtime": { Fragment: "fragment", jsx: (type: unknown, props: unknown) => ({type,props}), jsxs: (type: unknown, props: unknown) => ({type,props}) },
     "@/components/journal-reader": { JournalReader: "shared-reader" },
+    "@/components/kyushu-drive-cta": { KyushuDriveCta: "kyushu-drive-cta" },
+    "@/components/kyushu-route-map": { KyushuRouteMap: "kyushu-route-map" },
     "@/components/lapland-drive-cta": { LaplandDriveCta: "lapland-drive-cta" },
-    "@/lib/travelpayouts": { isLaplandPublicSlug: (slug: string) => slug.startsWith("finland-lapland-winter-journal") },
+    "@/lib/travelpayouts": {
+      isKyushuPublicSlug: (slug: string) => slug === "kyushu-family-fukuoka-oguni-aso-2026",
+      isLaplandPublicSlug: (slug: string) => slug.startsWith("finland-lapland-winter-journal"),
+    },
     "@/lib/journal-entry-kind": { projectJournalForReader },
     "@/lib/trip-cover": { tripCover: () => null },
     "@/lib/public-trip": { readPublicTripBySlug: async (slug: string) => { requested.push(slug); return trip; } },
@@ -49,7 +54,22 @@ test("Lapland renders saved content through the same reader as editable preview"
   assert.equal(reader.props.trip.summary,trip.summary);
   assert.deepEqual(reader.props.trip.journalEntries.map((entry:any)=>entry.id),["story"]);
   assert.ok(children.some((child:any)=>child?.type==="lapland-drive-cta"),"Lapland page must carry the booking-desk CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Lapland page must not carry the Kyushu CTA");
   assert.equal((await exports.generateMetadata(args)).description,trip.summary);
+});
+
+test("Kyushu renders through the shared reader with route map and booking CTA", async () => {
+  const trip = {slug:"kyushu-family-fukuoka-oguni-aso-2026",title:"Kyushu family",summary:"Kyushu intro",journalEntries:[{id:"story",body:"Saved story"}],travelRoute:[],photos:[]};
+  const {exports} = await readerModule(trip);
+  const args = {params:Promise.resolve({slug:trip.slug})};
+  const view = await exports.default(args);
+  assert.equal(view.type,"fragment");
+  const children = [view.props.children].flat();
+  const reader = children.find((child:any)=>child?.type==="shared-reader");
+  assert.ok(reader,"Kyushu page must render through the shared reader");
+  assert.ok(children.some((child:any)=>child?.type==="kyushu-route-map"),"Kyushu page must carry the route map overview");
+  assert.ok(children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Kyushu page must carry the booking-desk CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="lapland-drive-cta"),"Kyushu page must not carry the Lapland CTA");
 });
 
 test("missing public reader uses the same selected lookup and returns not found", async () => {
