@@ -173,6 +173,68 @@ export function getKyushuBooking(now = new Date()): BookingDestination {
 
 export const kyushuBooking: BookingDestination = getKyushuBooking();
 
+export const RHINE_TRIP_SLUG = "paris-to-rhine-2013";
+export const RHINE_JOURNAL_PATH = `/trips/${RHINE_TRIP_SLUG}`;
+
+export function isRhinePublicSlug(slug: string): boolean {
+  return slug === RHINE_TRIP_SLUG;
+}
+
+// Rhine journal cover still (the trip's og:image), served by the warehouse
+// media endpoint like the Kyushu cover.
+export const RHINE_COVER_PHOTO = "/api/trips/media?id=1YGbqkHB8StsinPyBYXEmYWXlVZzBZkbo";
+
+// EconomyBookings short link with this project's marker (Sub ID
+// frankfurt-airport-car, cookie 30 days), generated in the Travelpayouts
+// backend Links generator on 2026-12-27. Do not regenerate or rewrite it.
+export const FRANKFURT_CAR_RENTAL_URL = "https://economybookings.tpx.lu/8HLgFFs4";
+
+const FRANKFURT_BOOKING_BASE = {
+  activitiesQuery: "Frankfurt",
+  carRentalUrl: FRANKFURT_CAR_RENTAL_URL,
+  city: "Frankfurt",
+  cityZh: "法蘭克福",
+  country: "Germany",
+  destinationIata: "FRA",
+  extraCity: "Cologne",
+  extraIata: "CGN",
+  introEn:
+    "Fly from Hong Kong (HKG) into Frankfurt (FRA) or Cologne (CGN). Stay in Frankfurt, or up the Rhine at Oberwesel in the castle hotel Burghotel auf Schönburg, then ride the river past Katz and Maus castles and the Lorelei to Rüdesheim and Drosselgasse lane.",
+  introZh:
+    "從香港（HKG）飛入法蘭克福（FRA）或科隆（CGN）。住宿可住法蘭克福，或沿萊茵河住進奧伯韋瑟爾的古堡旅館 Burghotel auf Schönburg，再搭船經過 Katz、Maus 雙堡與羅蕾萊，到呂德斯海姆逛畫眉鳥巷。",
+  originIata: "HKG",
+} as const;
+
+/** Next mid-September quote window a stranger would search — the Rhine castle trip's autumn season. */
+export function frankfurtQuoteDates(now = new Date()): Pick<BookingDestination, "defaultDepartDate" | "defaultReturnDate"> {
+  const lead = utcDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 2);
+  const year = lead.getUTCFullYear();
+  const windowStart = utcDate(year, 8, 12);
+  const windowEnd = utcDate(year, 8, 19);
+
+  if (lead < windowStart) {
+    return { defaultDepartDate: utcYmd(year, 8, 12), defaultReturnDate: utcYmd(year, 8, 19) };
+  }
+
+  if (lead <= windowEnd) {
+    return {
+      defaultDepartDate: isoUtc(lead),
+      defaultReturnDate: isoUtc(utcDate(lead.getUTCFullYear(), lead.getUTCMonth(), lead.getUTCDate() + 7)),
+    };
+  }
+
+  return { defaultDepartDate: utcYmd(year + 1, 8, 12), defaultReturnDate: utcYmd(year + 1, 8, 19) };
+}
+
+export function getFrankfurtBooking(now = new Date()): BookingDestination {
+  return {
+    ...FRANKFURT_BOOKING_BASE,
+    ...frankfurtQuoteDates(now),
+  };
+}
+
+export const frankfurtBooking: BookingDestination = getFrankfurtBooking();
+
 export function aviasalesSearchUrl(originIata: string, destinationIata: string, departDate: string, returnDate: string) {
   const url = new URL(AVIASALES_SEARCH_URL);
   url.searchParams.set("origin_iata", originIata);
