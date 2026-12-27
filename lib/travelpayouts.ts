@@ -99,7 +99,9 @@ export function isKyushuPublicSlug(slug: string): boolean {
 // Kyushu cover still, served by the warehouse media endpoint (same photo the
 // journal page uses as its og:image).
 export const KYUSHU_COVER_PHOTO = "/api/trips/media?id=13YzrO-8NW7G4OwYIuxL1gM53t7qEM4ao";
-export const KYUSHU_ROUTE_MAP_IMAGE = "/travelos/maps/kyushu-fukuoka-route-plan.jpg";
+// Owner's pre-trip Kyushu route plan, stored in the Drive warehouse and
+// served by the same media endpoint as every other journal photo.
+export const KYUSHU_ROUTE_MAP_IMAGE = "/api/trips/media?id=1mMEGa6RqtlknfcZMzh02CY5NCpq-W0I7";
 
 // EconomyBookings short link with this project's marker (Sub ID
 // kyushu-fukuoka-car, cookie 30 days), generated in the Travelpayouts backend
