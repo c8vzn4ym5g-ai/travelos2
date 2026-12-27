@@ -21,21 +21,31 @@ export const KLOOK_SEARCH_URL = "https://www.klook.com/search/result/";
 
 export type BookingDestination = {
   activitiesQuery: string;
+  carRentalUrl?: string;
   city: string;
+  cityZh: string;
   country: string;
   defaultDepartDate: string;
   defaultReturnDate: string;
   destinationIata: string;
+  extraCity: string;
   extraIata: string;
+  introEn: string;
+  introZh: string;
   originIata: string;
 };
 
 const LAPLAND_BOOKING_BASE = {
   activitiesQuery: "Rovaniemi",
   city: "Rovaniemi",
+  cityZh: "羅瓦涅米",
   country: "Finland",
   destinationIata: "RVN",
+  extraCity: "Helsinki",
   extraIata: "HEL",
+  introEn:
+    "Fly from Hong Kong (HKG) into Rovaniemi (RVN) or Helsinki (HEL). Stay in Rovaniemi for Santa Claus Village and Arctic Circle day trips.",
+  introZh: "從香港（HKG）飛入羅瓦涅米（RVN）或赫爾辛基（HEL）。住宿以羅瓦涅米為底，方便聖誕老人村與北極圈日間行程。",
   originIata: "HKG",
 } as const;
 
@@ -78,6 +88,71 @@ export function getLaplandBooking(now = new Date()): BookingDestination {
 }
 
 export const laplandBooking: BookingDestination = getLaplandBooking();
+
+export const KYUSHU_TRIP_SLUG = "kyushu-family-fukuoka-oguni-aso-2026";
+export const KYUSHU_JOURNAL_PATH = `/trips/${KYUSHU_TRIP_SLUG}`;
+
+export function isKyushuPublicSlug(slug: string): boolean {
+  return slug === KYUSHU_TRIP_SLUG;
+}
+
+// Kyushu cover still, served by the warehouse media endpoint (same photo the
+// journal page uses as its og:image).
+export const KYUSHU_COVER_PHOTO = "/api/trips/media?id=13YzrO-8NW7G4OwYIuxL1gM53t7qEM4ao";
+// Owner's pre-trip Kyushu route plan, stored in the Drive warehouse and
+// served by the same media endpoint as every other journal photo.
+export const KYUSHU_ROUTE_MAP_IMAGE = "/api/trips/media?id=1mMEGa6RqtlknfcZMzh02CY5NCpq-W0I7";
+
+// EconomyBookings short link with this project's marker (Sub ID
+// kyushu-fukuoka-car, cookie 30 days), generated in the Travelpayouts backend
+// Links generator on 2026-12-27.
+export const KYUSHU_CAR_RENTAL_URL = "https://economybookings.tpx.lu/TOjl96uQ";
+
+const KYUSHU_BOOKING_BASE = {
+  activitiesQuery: "Fukuoka",
+  carRentalUrl: KYUSHU_CAR_RENTAL_URL,
+  city: "Fukuoka",
+  cityZh: "福岡",
+  country: "Japan",
+  destinationIata: "FUK",
+  extraCity: "Kumamoto",
+  extraIata: "KMJ",
+  introEn:
+    "Fly from Hong Kong (HKG) into Fukuoka (FUK) or Kumamoto (KMJ). Base in Tenjin, Fukuoka — Solaria Nishitetsu Hotel Fukuoka, THE GATE HOTEL Fukuoka — then continue to Kai Yufuin, Umehibiki in Okubungo, and Flügel Kuju.",
+  introZh:
+    "從香港（HKG）飛入福岡（FUK）或熊本（KMJ）。住宿以福岡天神為底——Solaria 西鉄ホテル福岡、THE GATE HOTEL 福岡——再接由布院的界 由布院、奧日田溫泉梅響與久住高原的 Flügel 久住。",
+  originIata: "HKG",
+} as const;
+
+/** Next late-August quote window a stranger would search — the Kyushu family's 8/30 → 9/6 season. */
+export function kyushuQuoteDates(now = new Date()): Pick<BookingDestination, "defaultDepartDate" | "defaultReturnDate"> {
+  const lead = utcDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 2);
+  const year = lead.getUTCFullYear();
+  const windowStart = utcDate(year, 7, 30);
+  const windowEnd = utcDate(year, 8, 6);
+
+  if (lead < windowStart) {
+    return { defaultDepartDate: utcYmd(year, 7, 30), defaultReturnDate: utcYmd(year, 8, 6) };
+  }
+
+  if (lead <= windowEnd) {
+    return {
+      defaultDepartDate: isoUtc(lead),
+      defaultReturnDate: isoUtc(utcDate(lead.getUTCFullYear(), lead.getUTCMonth(), lead.getUTCDate() + 7)),
+    };
+  }
+
+  return { defaultDepartDate: utcYmd(year + 1, 7, 30), defaultReturnDate: utcYmd(year + 1, 8, 6) };
+}
+
+export function getKyushuBooking(now = new Date()): BookingDestination {
+  return {
+    ...KYUSHU_BOOKING_BASE,
+    ...kyushuQuoteDates(now),
+  };
+}
+
+export const kyushuBooking: BookingDestination = getKyushuBooking();
 
 export function aviasalesSearchUrl(originIata: string, destinationIata: string, departDate: string, returnDate: string) {
   const url = new URL(AVIASALES_SEARCH_URL);
