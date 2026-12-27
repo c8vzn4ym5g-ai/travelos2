@@ -368,7 +368,7 @@ test("family and Capture sources never import the booking band or Drive script U
   }
 });
 
-test("served family HTML omits Drive; public Lapland and Drive keep Drive plus booking links", async (t) => {
+test("served family HTML omits Drive; public pages load Drive site-wide and keep booking links", async (t) => {
   const origin = process.env.TRAVELOS_HTML_ORIGIN;
   if (!origin) {
     t.skip("Set TRAVELOS_HTML_ORIGIN to fetch rendered HTML");
@@ -379,7 +379,7 @@ test("served family HTML omits Drive; public Lapland and Drive keep Drive plus b
   const familyResponse = await fetch(`${base}/family`);
   assert.equal(familyResponse.ok, true);
   const familyHtml = await familyResponse.text();
-  assert.match(familyHtml, /家庭編輯/);
+  assert.match(familyHtml, /編輯版/);
   // Dev RSC debug can mention travelpayouts-drive.tsx; the actual script must stay off.
   assert.doesNotMatch(familyHtml, /tp-em\.com/);
   assert.doesNotMatch(familyHtml, /id="travelpayouts-drive"/);
@@ -414,25 +414,18 @@ test("served family HTML omits Drive; public Lapland and Drive keep Drive plus b
   assert.match(tripsHtml, /tp-em\.com/);
   assert.match(tripsHtml, /id="travelpayouts-drive"/);
   assert.doesNotMatch(tripsHtml, /href="\/timeline"/);
-  assert.match(tripsHtml, /← 首頁/);
-  assert.match(tripsHtml, /action="\/"/);
+  assert.match(tripsHtml, /<a class="jl-brand" href="\/">/);
 
   const laplandResponse = await fetch(`${base}${LAPLAND_JOURNAL_PATH}`);
   assert.equal(laplandResponse.ok, true);
   const laplandHtml = await laplandResponse.text();
   assert.match(laplandHtml, /tp-em\.com/);
   assert.match(laplandHtml, /id="travelpayouts-drive"/);
-  assert.match(laplandHtml, /← 首頁/);
-  assert.match(laplandHtml, /action="\/"/);
-  assert.match(laplandHtml, /data-booking-band/);
-  assert.match(laplandHtml, /tp\.media\/r\?/);
-  assert.match(laplandHtml, /campaign_id=100/);
-  assert.match(laplandHtml, /campaign_id=137/);
-  assert.match(laplandHtml, /marker=750888/);
-  assert.match(laplandHtml, /aviasales\.com%2Fsearch/);
-  assert.match(laplandHtml, /klook\.com%2Fsearch%2Fresult/);
+  assert.match(laplandHtml, /<a class="jl-brand" href="\/">/);
+  assert.match(laplandHtml, /jr-drive-cta/);
+  assert.match(laplandHtml, /href="\/drive"/);
+  assert.doesNotMatch(laplandHtml, /data-booking-band/);
   assert.doesNotMatch(laplandHtml, /search\.hotellook\.com/);
-  assert.match(laplandHtml, /出發 \/ Go there/);
 
   const driveResponse = await fetch(`${base}/drive`);
   assert.equal(driveResponse.ok, true);
