@@ -1,10 +1,15 @@
 export const TRAVELPAYOUTS_DRIVE_SCRIPT_ID = "travelpayouts-drive";
-/** Cloudflare workers.dev Travelpayouts project (source 567750). Canonical public host. */
-export const TRAVELPAYOUTS_DRIVE_SCRIPT_CLOUDFLARE_URL = "https://emrldtp.cc/NTY3NzUw.js?t=567750";
-/** Vercel travelos2-63r3 cold-spare Travelpayouts project (source 550313). */
-export const TRAVELPAYOUTS_DRIVE_SCRIPT_VERCEL_URL = "https://emrldtp.cc/NTUwMzEz.js?t=550313";
-/** Default production Drive script: Cloudflare / workers.dev. */
-export const TRAVELPAYOUTS_DRIVE_SCRIPT_URL = TRAVELPAYOUTS_DRIVE_SCRIPT_CLOUDFLARE_URL;
+/**
+ * The one Travelpayouts project this site is bound to: Travelos2-63r3
+ * (source 550243, marker 750888). Rebound 2026-12-27 — the previous
+ * emrldtp.cc scripts pointed at two other projects whose reports never
+ * recorded this site's clicks. Both hosts now serve this project's script.
+ */
+export const TRAVELPAYOUTS_DRIVE_SCRIPT_URL = "https://tp-em.com/NTUwMjQz.js?t=550243";
+/** Cloudflare workers.dev host: same Travelos2-63r3 project script. */
+export const TRAVELPAYOUTS_DRIVE_SCRIPT_CLOUDFLARE_URL = TRAVELPAYOUTS_DRIVE_SCRIPT_URL;
+/** Vercel cold-spare host: same Travelos2-63r3 project script. */
+export const TRAVELPAYOUTS_DRIVE_SCRIPT_VERCEL_URL = TRAVELPAYOUTS_DRIVE_SCRIPT_URL;
 export const TRAVELOS_DRIVE_SRC_ENV = "TRAVELOS_TRAVELPAYOUTS_DRIVE_SRC";
 export const TRAVELOS_PATHNAME_HEADER = "x-travelos-pathname";
 
@@ -23,12 +28,8 @@ function driveScriptFromEnv(raw: string | undefined) {
     return null;
   }
 
-  if (value === "567750" || value.includes("NTY3NzUw") || value === TRAVELPAYOUTS_DRIVE_SCRIPT_CLOUDFLARE_URL) {
-    return TRAVELPAYOUTS_DRIVE_SCRIPT_CLOUDFLARE_URL;
-  }
-
-  if (value === "550313" || value.includes("NTUwMzEz") || value === TRAVELPAYOUTS_DRIVE_SCRIPT_VERCEL_URL) {
-    return TRAVELPAYOUTS_DRIVE_SCRIPT_VERCEL_URL;
+  if (value === "550243" || value.includes("NTUwMjQz") || value === TRAVELPAYOUTS_DRIVE_SCRIPT_URL) {
+    return TRAVELPAYOUTS_DRIVE_SCRIPT_URL;
   }
 
   return null;
@@ -79,14 +80,17 @@ function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
-function isBookingDesk(pathname: string) {
-  return pathname === "/drive" || pathname.startsWith("/drive/");
-}
-
 /**
- * Travelpayouts Drive (emrldtp.cc) patches <a href> / click handling and stays
- * in the persistent root layout after client navigations. Load it only on the
- * booking desk so trip articles and hubs keep working Next.js Links.
+ * Travelpayouts Drive (tp-em.com) patches <a href> / click handling and stays
+ * in the persistent root layout after client navigations.
+ *
+ * Loaded on every public page since 2026-12-27 (previously /drive only):
+ * Travelpayouts counts a "visitor" only on pages that carry its tools, and
+ * locked programs (Booking.com, Agoda) unlock at 1,000 unique monthly
+ * visitors — a /drive-only install could never reach that count. Private
+ * family/editor surfaces stay excluded. Attribution does not depend on
+ * Drive: every booking link is wrapped in a tp.media URL carrying this
+ * project's marker (see lib/travelpayouts.ts).
  */
 export function shouldLoadTravelpayoutsDrive(pathname: string | null | undefined) {
   if (!pathname) {
@@ -98,7 +102,7 @@ export function shouldLoadTravelpayoutsDrive(pathname: string | null | undefined
     return false;
   }
 
-  return isBookingDesk(normalized);
+  return true;
 }
 
 export function pathnameFromRequestHeaders(headerStore: { get(name: string): string | null }) {
