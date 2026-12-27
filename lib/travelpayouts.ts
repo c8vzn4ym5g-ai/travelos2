@@ -9,14 +9,33 @@ export function isLaplandPublicSlug(slug: string): boolean {
 
 export const LAPLAND_COVER_PHOTO = "/travelos/lapland/stills/cover_IMG_3619.jpeg";
 
-// Ordinary brand search URLs. Drive rewrites these on public pages.
+// Every outbound booking link is wrapped in a tp.media redirect carrying
+// THIS project's marker, so clicks are attributed to Travelos2-63r3 no
+// matter which page they start from. (Until 2026-12-27 the band relied on
+// the Drive script to rewrite bare brand URLs; the script was bound to a
+// different project and the hotel form was never rewritten at all, so the
+// Travelpayouts reports recorded zero clicks. Do not ship bare brand URLs.)
+export const TRAVELPAYOUTS_MARKER = "750888";
+export const TRAVELPAYOUTS_TRS = "550243";
+export const TP_MEDIA_URL = "https://tp.media/r";
+// Klook program ids, taken from a link the Travelpayouts backend Links
+// generator produced for this project on 2026-12-27.
+export const KLOOK_CAMPAIGN_ID = "137";
+export const KLOOK_PROGRAM_P = "4110";
+// Aviasales program ids: p=4114 is the value in Travelpayouts' own Help
+// Center Aviasales example; campaign_id=100 matches public tp.media
+// Aviasales links, and a link built with both was verified live on
+// 2026-12-27 to 302 to aviasales.com with marker=750888 attached.
+export const AVIASALES_CAMPAIGN_ID = "100";
+export const AVIASALES_PROGRAM_P = "4114";
+
+// Brand search URLs used as tp.media targets.
 // Verified by HTTP GET before shipping (2026-08-24):
 // - aviasales.com/search with origin_iata/destination_iata/dates → 200
-// - search.hotellook.com/?destination=Rovaniemi → live Hotellook search
-//   (hotellook.com / www.hotellook.com fail TLS from this host)
 // - klook.com/search/result/?query=Rovaniemi → 200
+// Hotellook was delisted from Travelpayouts and its bare form sent clicks
+// to a Booking.com aid that is not ours; stays now go through Klook.
 export const AVIASALES_SEARCH_URL = "https://www.aviasales.com/search";
-export const HOTELLOOK_SEARCH_URL = "https://search.hotellook.com/";
 export const KLOOK_SEARCH_URL = "https://www.klook.com/search/result/";
 
 export type BookingDestination = {
@@ -163,22 +182,60 @@ export function aviasalesSearchUrl(originIata: string, destinationIata: string, 
   return url.toString();
 }
 
-export function hotellookSearchUrl(city: string, checkIn?: string, checkOut?: string) {
-  const url = new URL(HOTELLOOK_SEARCH_URL);
-  url.searchParams.set("destination", city);
-  if (checkIn) {
-    url.searchParams.set("checkIn", checkIn);
+/** Wrap a brand target URL in this project's tp.media affiliate redirect. */
+export function tpMediaUrl(campaignId: string, programP: string, target: string, subId?: string) {
+  const url = new URL(TP_MEDIA_URL);
+  url.searchParams.set("campaign_id", campaignId);
+  url.searchParams.set("marker", TRAVELPAYOUTS_MARKER);
+  url.searchParams.set("p", programP);
+  if (subId) {
+    url.searchParams.set("sub_id", subId);
   }
-  if (checkOut) {
-    url.searchParams.set("checkOut", checkOut);
-  }
+  url.searchParams.set("trs", TRAVELPAYOUTS_TRS);
+  url.searchParams.set("u", target);
   return url.toString();
+}
+
+/** Aviasales flight search (route + dates baked into the target) with this project's marker. */
+export function aviasalesAffiliateUrl(
+  originIata: string,
+  destinationIata: string,
+  departDate: string,
+  returnDate: string,
+  subId?: string,
+) {
+  return tpMediaUrl(
+    AVIASALES_CAMPAIGN_ID,
+    AVIASALES_PROGRAM_P,
+    aviasalesSearchUrl(originIata, destinationIata, departDate, returnDate),
+    subId,
+  );
 }
 
 export function klookActivitiesUrl(query: string) {
   const url = new URL(KLOOK_SEARCH_URL);
   url.searchParams.set("query", query);
   return url.toString();
+}
+
+/**
+ * Klook's keyword search aimed at lodging. Klook does not expose a public
+ * hotel-search URL with check-in/check-out parameters (its /hotels/search
+ * and /hotels/list paths 404; checked 2026-12-27), so stays land on the
+ * keyword results for "<city> hotels" and visitors pick dates on Klook.
+ */
+export function klookStaysUrl(city: string) {
+  return klookActivitiesUrl(`${city} hotels`);
+}
+
+/** Klook stays search with this project's marker. */
+export function klookStaysAffiliateUrl(city: string, subId?: string) {
+  return tpMediaUrl(KLOOK_CAMPAIGN_ID, KLOOK_PROGRAM_P, klookStaysUrl(city), subId);
+}
+
+/** Klook activities search with this project's marker. */
+export function klookActivitiesAffiliateUrl(query: string, subId?: string) {
+  return tpMediaUrl(KLOOK_CAMPAIGN_ID, KLOOK_PROGRAM_P, klookActivitiesUrl(query), subId);
 }
 
 export const drivePageMetadata = {
