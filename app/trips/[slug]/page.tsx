@@ -1,8 +1,10 @@
 import { JournalReader } from "@/components/journal-reader";
+import { LaplandDriveCta } from "@/components/lapland-drive-cta";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { readPublicTripBySlug } from "@/lib/public-trip";
+import { isLaplandPublicSlug } from "@/lib/travelpayouts";
 import { projectJournalForReader } from "@/lib/journal-entry-kind";
 import { tripCover } from "@/lib/trip-cover";
 import { isTripPublic } from "@/lib/trip-visibility";
@@ -34,5 +36,10 @@ export default async function TripDetailPage({ params, searchParams }: TripDetai
   const { slug } = await params;
   const trip = await loadPublicTrip(slug, (await searchParams)?.id);
   if (!trip || !isTripPublic(trip)) notFound();
-  return <JournalReader trip={projectJournalForReader(trip)} />;
+  return (
+    <>
+      <JournalReader trip={projectJournalForReader(trip)} />
+      {isLaplandPublicSlug(trip.slug) ? <LaplandDriveCta /> : null}
+    </>
+  );
 }
