@@ -16,7 +16,11 @@ import {
   AVIASALES_SEARCH_URL,
   aviasalesAffiliateUrl,
   aviasalesSearchUrl,
+  FRANKFURT_CAR_RENTAL_URL,
+  frankfurtQuoteDates,
+  getFrankfurtBooking,
   getLaplandBooking,
+  isRhinePublicSlug,
   KLOOK_SEARCH_URL,
   klookActivitiesAffiliateUrl,
   klookActivitiesUrl,
@@ -25,6 +29,7 @@ import {
   LAPLAND_JOURNAL_PATH,
   laplandBooking,
   laplandQuoteDates,
+  RHINE_JOURNAL_PATH,
   tpMediaUrl,
   TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_TRS,
@@ -342,6 +347,48 @@ test("public trip and Drive contain a working BookingBand with real brand hrefs"
   assert.match(activities, /query=Rovaniemi/);
 });
 
+test("Frankfurt booking destination is wired to this project's marker lines", () => {
+  const booking = getFrankfurtBooking(new Date("2026-08-26T12:00:00Z"));
+  assert.equal(booking.originIata, "HKG");
+  assert.equal(booking.destinationIata, "FRA");
+  assert.equal(booking.extraIata, "CGN");
+  assert.equal(booking.city, "Frankfurt");
+  assert.equal(booking.activitiesQuery, "Frankfurt");
+  // The Frankfurt Airport EconomyBookings short link is generated once in
+  // the backend (Sub ID frankfurt-airport-car) and must ship verbatim.
+  assert.equal(FRANKFURT_CAR_RENTAL_URL, "https://economybookings.tpx.lu/8HLgFFs4");
+  assert.equal(booking.carRentalUrl, FRANKFURT_CAR_RENTAL_URL);
+  assert.match(booking.introZh, /Burghotel auf Schönburg/);
+
+  assert.deepEqual(frankfurtQuoteDates(new Date("2026-08-26T12:00:00Z")), {
+    defaultDepartDate: "2026-09-12",
+    defaultReturnDate: "2026-09-19",
+  });
+  assert.deepEqual(frankfurtQuoteDates(new Date("2026-09-13T12:00:00Z")), {
+    defaultDepartDate: "2026-09-15",
+    defaultReturnDate: "2026-09-22",
+  });
+  assert.deepEqual(frankfurtQuoteDates(new Date("2026-12-27T12:00:00Z")), {
+    defaultDepartDate: "2027-09-12",
+    defaultReturnDate: "2027-09-19",
+  });
+
+  const flights = aviasalesAffiliateUrl("HKG", "FRA", booking.defaultDepartDate, booking.defaultReturnDate, "travelos2-flights-fra");
+  const flightsUrl = new URL(flights);
+  assert.equal(flightsUrl.searchParams.get("marker"), "750888");
+  assert.equal(flightsUrl.searchParams.get("trs"), "550243");
+  const flightsTarget = new URL(flightsUrl.searchParams.get("u"));
+  assert.equal(flightsTarget.searchParams.get("destination_iata"), "FRA");
+
+  const castleStays = klookStaysAffiliateUrl("Oberwesel", "travelos2-stays-oberwesel");
+  const castleTarget = new URL(new URL(castleStays).searchParams.get("u"));
+  assert.equal(castleTarget.searchParams.get("query"), "Oberwesel hotels");
+
+  assert.equal(RHINE_JOURNAL_PATH, "/trips/paris-to-rhine-2013");
+  assert.equal(isRhinePublicSlug("paris-to-rhine-2013"), true);
+  assert.equal(isRhinePublicSlug("kyushu-family-fukuoka-oguni-aso-2026"), false);
+});
+
 test("family and Capture sources never import the booking band or Drive script URL", async () => {
   const familyFiles = [
     "app/family/page.tsx",
@@ -441,7 +488,29 @@ test("served family HTML omits Drive; public pages load Drive site-wide and keep
   assert.match(driveHtml, /marker=750888/);
   assert.match(driveHtml, /trs=550243/);
   assert.match(driveHtml, /economybookings\.tpx\.lu\/TOjl96uQ/);
+  assert.match(driveHtml, /id="frankfurt"/);
+  assert.match(driveHtml, /data-featured-destination="frankfurt"/);
+  assert.match(driveHtml, /id="go-there-frankfurt"/);
+  assert.match(driveHtml, /sub_id=travelos2-flights-fra/);
+  assert.match(driveHtml, /sub_id=travelos2-stays-fra/);
+  assert.match(driveHtml, /sub_id=travelos2-activities-fra/);
+  assert.match(driveHtml, /economybookings\.tpx\.lu\/8HLgFFs4/);
+  assert.match(driveHtml, /Burghotel auf Schönburg/);
   assert.doesNotMatch(driveHtml, /search\.hotellook\.com/);
   assert.doesNotMatch(driveHtml, /bg-amber-50/);
   assert.doesNotMatch(driveHtml, /Drive 不是租車搜尋器/);
+
+  const rhineResponse = await fetch(`${base}${RHINE_JOURNAL_PATH}`);
+  assert.equal(rhineResponse.ok, true);
+  const rhineHtml = await rhineResponse.text();
+  assert.match(rhineHtml, /tp-em\.com/);
+  assert.match(rhineHtml, /data-rhine-practical/);
+  assert.match(rhineHtml, /data-ep2-teaser/);
+  assert.match(rhineHtml, /jr-drive-cta/);
+  assert.match(rhineHtml, /href="\/drive#frankfurt"/);
+  assert.match(rhineHtml, /economybookings\.tpx\.lu\/8HLgFFs4/);
+  assert.match(rhineHtml, /sub_id=travelos2-stays-oberwesel/);
+  assert.match(rhineHtml, /Burghotel auf Schönburg/);
+  assert.doesNotMatch(rhineHtml, /sub_id=travelos2-stays-fuk/);
+  assert.doesNotMatch(rhineHtml, /search\.hotellook\.com/);
 });
