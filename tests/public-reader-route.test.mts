@@ -14,9 +14,12 @@ async function readerModule(trip: unknown) {
     "@/components/kyushu-drive-cta": { KyushuDriveCta: "kyushu-drive-cta" },
     "@/components/kyushu-route-map": { KyushuRouteMap: "kyushu-route-map" },
     "@/components/lapland-drive-cta": { LaplandDriveCta: "lapland-drive-cta" },
+    "@/components/frankfurt-drive-cta": { FrankfurtDriveCta: "frankfurt-drive-cta" },
+    "@/components/rhine-practical": { RhinePractical: "rhine-practical" },
     "@/lib/travelpayouts": {
       isKyushuPublicSlug: (slug: string) => slug === "kyushu-family-fukuoka-oguni-aso-2026",
       isLaplandPublicSlug: (slug: string) => slug.startsWith("finland-lapland-winter-journal"),
+      isRhinePublicSlug: (slug: string) => slug === "paris-to-rhine-2013",
     },
     "@/lib/journal-entry-kind": { projectJournalForReader },
     "@/lib/trip-cover": { tripCover: () => null },
@@ -55,6 +58,8 @@ test("Lapland renders saved content through the same reader as editable preview"
   assert.deepEqual(reader.props.trip.journalEntries.map((entry:any)=>entry.id),["story"]);
   assert.ok(children.some((child:any)=>child?.type==="lapland-drive-cta"),"Lapland page must carry the booking-desk CTA");
   assert.ok(!children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Lapland page must not carry the Kyushu CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="frankfurt-drive-cta"),"Lapland page must not carry the Frankfurt CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="rhine-practical"),"Lapland page must not carry the Rhine practical sheet");
   assert.equal((await exports.generateMetadata(args)).description,trip.summary);
 });
 
@@ -70,6 +75,23 @@ test("Kyushu renders through the shared reader with route map and booking CTA", 
   assert.ok(children.some((child:any)=>child?.type==="kyushu-route-map"),"Kyushu page must carry the route map overview");
   assert.ok(children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Kyushu page must carry the booking-desk CTA");
   assert.ok(!children.some((child:any)=>child?.type==="lapland-drive-cta"),"Kyushu page must not carry the Lapland CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="frankfurt-drive-cta"),"Kyushu page must not carry the Frankfurt CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="rhine-practical"),"Kyushu page must not carry the Rhine practical sheet");
+});
+
+test("Rhine renders through the shared reader with practical sheet and booking CTA", async () => {
+  const trip = {slug:"paris-to-rhine-2013",title:"Paris to Rhine",summary:"Rhine intro",journalEntries:[{id:"story",body:"Saved story"}],travelRoute:[],photos:[]};
+  const {exports} = await readerModule(trip);
+  const args = {params:Promise.resolve({slug:trip.slug})};
+  const view = await exports.default(args);
+  assert.equal(view.type,"fragment");
+  const children = [view.props.children].flat();
+  const reader = children.find((child:any)=>child?.type==="shared-reader");
+  assert.ok(reader,"Rhine page must render through the shared reader");
+  assert.ok(children.some((child:any)=>child?.type==="rhine-practical"),"Rhine page must carry the practical sheet");
+  assert.ok(children.some((child:any)=>child?.type==="frankfurt-drive-cta"),"Rhine page must carry the booking-desk CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="lapland-drive-cta"),"Rhine page must not carry the Lapland CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Rhine page must not carry the Kyushu CTA");
 });
 
 test("missing public reader uses the same selected lookup and returns not found", async () => {
