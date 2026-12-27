@@ -9,8 +9,10 @@ async function readerModule(trip: unknown) {
   const source = await readFile(new URL("../app/trips/[slug]/page.tsx", import.meta.url), "utf8");
   const modules: Record<string, unknown> = {
     react: { cache: (fn: unknown) => fn },
-    "react/jsx-runtime": { jsx: (type: unknown, props: unknown) => ({type,props}) },
+    "react/jsx-runtime": { Fragment: "fragment", jsx: (type: unknown, props: unknown) => ({type,props}), jsxs: (type: unknown, props: unknown) => ({type,props}) },
     "@/components/journal-reader": { JournalReader: "shared-reader" },
+    "@/components/lapland-drive-cta": { LaplandDriveCta: "lapland-drive-cta" },
+    "@/lib/travelpayouts": { isLaplandPublicSlug: (slug: string) => slug.startsWith("finland-lapland-winter-journal") },
     "@/lib/journal-entry-kind": { projectJournalForReader },
     "@/lib/trip-cover": { tripCover: () => null },
     "@/lib/public-trip": { readPublicTripBySlug: async (slug: string) => { requested.push(slug); return trip; } },
@@ -39,10 +41,14 @@ test("Lapland renders saved content through the same reader as editable preview"
   const {exports} = await readerModule(trip);
   const args = {params:Promise.resolve({slug:trip.slug})};
   const view = await exports.default(args);
-  assert.equal(view.type,"shared-reader");
-  assert.equal(view.props.trip.title,trip.title);
-  assert.equal(view.props.trip.summary,trip.summary);
-  assert.deepEqual(view.props.trip.journalEntries.map((entry:any)=>entry.id),["story"]);
+  assert.equal(view.type,"fragment");
+  const children = [view.props.children].flat();
+  const reader = children.find((child:any)=>child?.type==="shared-reader");
+  assert.ok(reader,"Lapland page must render through the shared reader");
+  assert.equal(reader.props.trip.title,trip.title);
+  assert.equal(reader.props.trip.summary,trip.summary);
+  assert.deepEqual(reader.props.trip.journalEntries.map((entry:any)=>entry.id),["story"]);
+  assert.ok(children.some((child:any)=>child?.type==="lapland-drive-cta"),"Lapland page must carry the booking-desk CTA");
   assert.equal((await exports.generateMetadata(args)).description,trip.summary);
 });
 
