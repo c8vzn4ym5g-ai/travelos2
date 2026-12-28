@@ -1,5 +1,16 @@
 export const VISITOR_COOKIE = "travelos_visitor";
-export const PUBLIC_ORIGIN = "https://travelos2.chao-jason.workers.dev";
+// Canonical public origin. The legacy workers.dev origin stays accepted for
+// stats only: life2real.com traffic reaches this Worker through the proxy,
+// which rewrites the request URL to the workers.dev host, while the browser
+// Origin/Referer headers carry life2real.com — both must validate (as a
+// matched pair) or the in-house beacon would stay silent on the real domain.
+export const PUBLIC_ORIGIN = "https://life2real.com";
+export const LEGACY_PUBLIC_ORIGIN = "https://travelos2.chao-jason.workers.dev";
+export const PUBLIC_ORIGINS: readonly string[] = [PUBLIC_ORIGIN, LEGACY_PUBLIC_ORIGIN];
+
+export function isPublicOrigin(origin: string) {
+  return PUBLIC_ORIGINS.includes(origin);
+}
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function isPublicStorefront(path: string) {

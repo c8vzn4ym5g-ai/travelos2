@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { isPublicStorefront, PUBLIC_ORIGIN, UUID_PATTERN, VISITOR_COOKIE } from "@/lib/public-stats";
+import { isPublicOrigin, isPublicStorefront, UUID_PATTERN, VISITOR_COOKIE } from "@/lib/public-stats";
 
 /** Invisible public-layout beacon. Must never throw into the storefront. */
 export function PublicStatsBeacon() {
@@ -16,7 +16,7 @@ export function PublicStatsBeacon() {
           previous.current = null;
           return;
         }
-        if (window.location.origin !== PUBLIC_ORIGIN) return;
+        if (!isPublicOrigin(window.location.origin)) return;
         if (typeof navigator !== "undefined" && navigator.webdriver) return;
         if (document.visibilityState !== "visible" || previous.current === nextPath) return;
 
