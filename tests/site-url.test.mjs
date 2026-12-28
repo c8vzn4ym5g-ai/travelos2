@@ -9,8 +9,8 @@ import {
   VERCEL_SPARE_ORIGIN,
 } from "../lib/site-url.ts";
 
-test("public origin defaults to Cloudflare workers.dev, not Vercel", () => {
-  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, "https://travelos2.chao-jason.workers.dev");
+test("public origin defaults to life2real.com, not Vercel", () => {
+  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, "https://life2real.com");
   assert.equal(resolvePublicSiteOrigin({}), DEFAULT_PUBLIC_SITE_ORIGIN);
   assert.equal(resolvePublicSiteOrigin({ VERCEL: "1", VERCEL_URL: "travelos2-63r3.vercel.app" }), DEFAULT_PUBLIC_SITE_ORIGIN);
   assert.equal(
@@ -38,7 +38,7 @@ test("SITE_URL / NEXT_PUBLIC_SITE_URL can set a non-Vercel custom origin", () =>
   );
 });
 
-test("spare Vercel hosts redirect to the Cloudflare family origin", () => {
+test("spare Vercel hosts redirect to the canonical public origin", () => {
   assert.equal(isSpareVercelHost("travelos2-63r3.vercel.app"), true);
   assert.equal(isSpareVercelHost("travelos2-63r3.vercel.app:443"), true);
   assert.equal(isSpareVercelHost("travelos2.chao-jason.workers.dev"), false);

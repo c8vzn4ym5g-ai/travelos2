@@ -1,5 +1,5 @@
-/** Cloudflare workers.dev — production canonical for storefront metadata and share links. */
-export const DEFAULT_PUBLIC_SITE_ORIGIN = "https://travelos2.chao-jason.workers.dev";
+/** life2real.com — production canonical for storefront metadata and share links. */
+export const DEFAULT_PUBLIC_SITE_ORIGIN = "https://life2real.com";
 
 /** Cold-spare Vercel production. Keep the GitHub → Vercel deploy path. Do not delete. */
 export const VERCEL_SPARE_ORIGIN = "https://travelos2-63r3.vercel.app";
@@ -46,7 +46,7 @@ export function canonicalSiteUrl(pathAndQuery = "/") {
 
 /**
  * Public storefront origin for metadataBase, sitemap, robots, JSON-LD, and share links.
- * Reads NEXT_PUBLIC_SITE_URL then SITE_URL. Defaults to Cloudflare workers.dev.
+ * Reads NEXT_PUBLIC_SITE_URL then SITE_URL. Defaults to life2real.com.
  * Ignores *.vercel.app so leftover Vercel dashboard env cannot advertise the spare.
  */
 export function resolvePublicSiteOrigin(env: EnvLike = typeof process !== "undefined" && process.env ? process.env : {}) {
