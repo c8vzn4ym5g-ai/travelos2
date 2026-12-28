@@ -44,6 +44,23 @@ test("server validates events and stores only hashed identity; warehouse errors 
   } finally { setDriveWarehouseFetchForTests(null); }
 });
 
+test("server accepts either public origin as a matched pair (incl. proxy serving host) but rejects mixed pairs", async () => {
+  setDriveWarehouseFetchForTests(async () => Response.json({ ok: true }));
+  try {
+    const legacy = "https://travelos2.chao-jason.workers.dev";
+    const mk = (urlOrigin: string, origin: string, referer: string) => new Request(`${urlOrigin}/api/stats`, { method: "POST", headers: { origin, referer, "user-agent": browser, cookie: `${VISITOR_COOKIE}=${visitor}` }, body: JSON.stringify({ path: "/trips/lapland", event }) });
+    // Direct visit on the legacy host.
+    assert.equal(await acceptPublicView(mk(legacy, legacy, `${legacy}/trips/lapland`)), true);
+    // life2real.com page served by the legacy host through the proxy (production shape).
+    assert.equal(await acceptPublicView(mk(legacy, PUBLIC_ORIGIN, `${PUBLIC_ORIGIN}/trips/lapland`)), true);
+    // Direct visit on the canonical host.
+    assert.equal(await acceptPublicView(mk(PUBLIC_ORIGIN, PUBLIC_ORIGIN, `${PUBLIC_ORIGIN}/trips/lapland`)), true);
+    // Origin/Referer from different public origins must not pass.
+    assert.equal(await acceptPublicView(mk(legacy, PUBLIC_ORIGIN, `${legacy}/trips/lapland`)), false);
+    assert.equal(await acceptPublicView(mk(legacy, legacy, `${PUBLIC_ORIGIN}/trips/lapland`)), false);
+  } finally { setDriveWarehouseFetchForTests(null); }
+});
+
 test("Drive script lock, persistence, Taipei midnight, replay dedup, totals and deadline", () => {
   let contents: string | null = null;
   let now = "2026-09-11T15:59:59Z";
