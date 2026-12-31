@@ -1,3 +1,5 @@
+import type { BookingDestination } from "@/lib/travelpayouts";
+
 export type TravelVisibility = "private" | "shared" | "public";
 
 export type PlaceType =
@@ -58,6 +60,7 @@ export interface Trip extends TimestampedRecord {
   rating: number | null;
   totalCost: Money | null;
   coordinates: GeoPoint | null;
+  booking?: BookingDestination;
 }
 
 export interface TravelRouteSegment extends TimestampedRecord {

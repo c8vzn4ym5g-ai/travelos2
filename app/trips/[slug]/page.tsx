@@ -1,3 +1,4 @@
+import { BookingBand } from "@/components/booking-band";
 import { FrankfurtDriveCta } from "@/components/frankfurt-drive-cta";
 import { JournalReader } from "@/components/journal-reader";
 import { KyushuDriveCta } from "@/components/kyushu-drive-cta";
@@ -48,6 +49,9 @@ export default async function TripDetailPage({ params, searchParams }: TripDetai
       {isLaplandPublicSlug(trip.slug) ? <LaplandDriveCta /> : null}
       {isKyushuPublicSlug(trip.slug) ? <KyushuDriveCta /> : null}
       {isRhinePublicSlug(trip.slug) ? <FrankfurtDriveCta /> : null}
+      {trip.booking && !isRhinePublicSlug(trip.slug) && !isLaplandPublicSlug(trip.slug) && !isKyushuPublicSlug(trip.slug) ? (
+        <BookingBand destination={trip.booking} />
+      ) : null}
     </>
   );
 }

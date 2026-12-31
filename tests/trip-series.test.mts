@@ -235,3 +235,27 @@ test("editor trip picker keeps Lapland title and omits trailing pipe when date i
   assert.doesNotMatch(formatEditorTripPickerLabel("東京走走", ""), /\s*\|\s*$/);
   assert.equal(formatEditorTripPickerLabel("  ", "2019-12-11"), "2019-12-11");
 });
+
+test("warehouse preparation preserves the booking destination record", () => {
+  const booking = {
+    activitiesQuery: "Milan",
+    carRentalUrl: "https://example.com/car-rental",
+    city: "Milan",
+    cityZh: "米蘭",
+    country: "Italy",
+    defaultDepartDate: "2027-04-09",
+    defaultReturnDate: "2027-04-16",
+    destinationIata: "MIL",
+    extraCity: "Frankfurt",
+    extraIata: "FRA",
+    introEn: "Fly from Taipei (TPE) into Milan (MIL).",
+    introZh: "從台北（TPE）飛往米蘭（MIL）。",
+    originIata: "TPE",
+  };
+  const generic = baseTrip("trip_generic_booking", "Generic booking");
+  const preparedGeneric = prepareTripForWarehouse({ ...generic, booking });
+  assert.deepEqual(preparedGeneric.booking, booking);
+  const maple = baseTrip("trip_kyoto_maple_ginkaku", "銀閣寺");
+  const preparedMaple = prepareTripForWarehouse({ ...maple, booking });
+  assert.deepEqual(preparedMaple.booking, booking);
+});

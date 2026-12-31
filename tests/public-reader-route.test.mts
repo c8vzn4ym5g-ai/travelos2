@@ -16,6 +16,7 @@ async function readerModule(trip: unknown) {
     "@/components/lapland-drive-cta": { LaplandDriveCta: "lapland-drive-cta" },
     "@/components/frankfurt-drive-cta": { FrankfurtDriveCta: "frankfurt-drive-cta" },
     "@/components/rhine-practical": { RhinePractical: "rhine-practical" },
+    "@/components/booking-band": { BookingBand: "booking-band" },
     "@/lib/travelpayouts": {
       isKyushuPublicSlug: (slug: string) => slug === "kyushu-family-fukuoka-oguni-aso-2026",
       isLaplandPublicSlug: (slug: string) => slug.startsWith("finland-lapland-winter-journal"),
@@ -98,4 +99,59 @@ test("missing public reader uses the same selected lookup and returns not found"
   const { exports, requested } = await readerModule(null);
   await assert.rejects(exports.default({ params: Promise.resolve({ slug: "missing" }) }), /NOT_FOUND/);
   assert.deepEqual(requested, ["missing"]);
+});
+
+const sampleBooking = {
+  activitiesQuery: "Milan",
+  carRentalUrl: "https://example.com/car-rental",
+  city: "Milan",
+  cityZh: "米蘭",
+  country: "Italy",
+  defaultDepartDate: "2027-04-09",
+  defaultReturnDate: "2027-04-16",
+  destinationIata: "MIL",
+  extraCity: "Frankfurt",
+  extraIata: "FRA",
+  introEn: "Fly from Taipei (TPE) into Milan (MIL).",
+  introZh: "從台北（TPE）飛往米蘭（MIL）。",
+  originIata: "TPE",
+};
+
+test("generic trip with a booking record renders the data-driven booking band only", async () => {
+  const trip = {slug:"frankfurt-airport-to-milan",title:"Airport turnaround",summary:"Frankfurt to Milan intro",journalEntries:[{id:"story",body:"Saved story"}],travelRoute:[],photos:[],booking:sampleBooking};
+  const {exports} = await readerModule(trip);
+  const args = {params:Promise.resolve({slug:trip.slug})};
+  const view = await exports.default(args);
+  assert.equal(view.type,"fragment");
+  const children = [view.props.children].flat();
+  const reader = children.find((child:any)=>child?.type==="shared-reader");
+  assert.ok(reader,"Generic booking page must render through the shared reader");
+  const band = children.find((child:any)=>child?.type==="booking-band");
+  assert.ok(band,"Generic trip with booking must carry the booking band");
+  assert.deepEqual(band.props.destination,sampleBooking);
+  assert.ok(!children.some((child:any)=>child?.type==="rhine-practical"),"Generic booking page must not carry the Rhine practical sheet");
+  assert.ok(!children.some((child:any)=>child?.type==="frankfurt-drive-cta"),"Generic booking page must not carry the Frankfurt CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="lapland-drive-cta"),"Generic booking page must not carry the Lapland CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="kyushu-drive-cta"),"Generic booking page must not carry the Kyushu CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="kyushu-route-map"),"Generic booking page must not carry the Kyushu route map");
+});
+
+test("hard-coded trips keep their own blocks even when a booking record exists", async () => {
+  const trip = {slug:"paris-to-rhine-2013",title:"Paris to Rhine",summary:"Rhine intro",journalEntries:[{id:"story",body:"Saved story"}],travelRoute:[],photos:[],booking:sampleBooking};
+  const {exports} = await readerModule(trip);
+  const args = {params:Promise.resolve({slug:trip.slug})};
+  const view = await exports.default(args);
+  const children = [view.props.children].flat();
+  assert.ok(children.some((child:any)=>child?.type==="rhine-practical"),"Rhine page must keep the practical sheet");
+  assert.ok(children.some((child:any)=>child?.type==="frankfurt-drive-cta"),"Rhine page must keep the booking-desk CTA");
+  assert.ok(!children.some((child:any)=>child?.type==="booking-band"),"Rhine page must not also render the generic booking band");
+});
+
+test("generic trip without a booking record renders no booking band", async () => {
+  const trip = {slug:"some-other-trip",title:"Other story",summary:"Other intro",journalEntries:[{id:"story",body:"Saved story"}],travelRoute:[],photos:[]};
+  const {exports} = await readerModule(trip);
+  const args = {params:Promise.resolve({slug:trip.slug})};
+  const view = await exports.default(args);
+  const children = [view.props.children].flat();
+  assert.ok(!children.some((child:any)=>child?.type==="booking-band"),"Trip without booking must not render the booking band");
 });
