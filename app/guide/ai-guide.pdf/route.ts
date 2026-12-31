@@ -12,7 +12,7 @@ export async function GET() {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'attachment; filename="ai-guide.pdf"',
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": "public, max-age=86400",
     },
   });
 }
