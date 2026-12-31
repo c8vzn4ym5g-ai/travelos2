@@ -31,7 +31,7 @@ export default function GuidePage() {
       </h1>
       <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#18211f]/75">
         <span className="block">在跨國公司做過多年大數據與 AI 分析，</span>
-        <span className="block">也在幾個國家的大學教過書。現在，說說 AI 給你聽。</span>
+        <span className="block">也在幾個國家的大學教過書。現在說說 AI 給你聽。</span>
       </p>
 
       {/* 書 */}
