@@ -29,9 +29,9 @@ export default function GuidePage() {
       <h1 className="mt-5 font-serif text-3xl font-bold tracking-wide text-[#18211f]">
         趙博士
       </h1>
-      <p className="mt-3 max-w-md text-base leading-relaxed text-[#18211f]/75">
-        在跨國公司做過多年大數據與 AI
-        分析，也在幾個國家的大學教過書。現在，說說 AI 給你聽。
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#18211f]/75">
+        <span className="block">在跨國公司做過多年大數據與 AI 分析，</span>
+        <span className="block">也在幾個國家的大學教過書。現在，說說 AI 給你聽。</span>
       </p>
 
       {/* 書 */}
