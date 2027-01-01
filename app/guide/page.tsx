@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "《AI 入門指南》免費下載 | 趙博士",
   description:
-    "不會英文、沒學過程式，也能叫 AI 幫你做事。趙博士的《AI 入門指南》，1 月 15 日之前免費下載。",
+    "不會英文、沒學過程式，也能叫 AI 幫你做事。趙博士的《AI 入門指南》，免費下載，不用註冊、不用留資料，哪天作者累了就收起來。",
   alternates: { canonical: "/guide" },
   openGraph: {
     title: "《AI 入門指南》免費下載",
@@ -58,7 +58,7 @@ export default function GuidePage() {
       >
         免費下載
       </a>
-      <p className="mt-3 text-sm text-[#18211f]/60">1 月 15 日之前免費下載</p>
+      <p className="mt-3 text-sm text-[#18211f]/60">免費下載，不用註冊、不用留資料，哪天作者累了就收起來</p>
       <p className="mt-1 text-xs text-[#18211f]/45">
         PDF・28 頁・不用註冊，不用留資料
       </p>
